@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_DB: mydatabase
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: mysecretpassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  filestoringservice:
+    build:
+      context: ./FileStoringService
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Username=postgres;Password=mysecretpassword;Database=filedb;
+    depends_on:
+      - postgres
+
+  fileanalysisservice:
+    build:
+      context: .
+      dockerfile: FileAnalysisService/Dockerfile
+    ports:
+      - "8081:8080"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - PORT=8080
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Username=postgres;Password=mysecretpassword;Database=analysisdb;
+      - FileStoringService__BaseUrl=http://filestoringservice:8080
+    depends_on:
+      - postgres
+      - filestoringservice
+
+  apigateway:
+    build:
+      context: ./ApiGateway
+      dockerfile: Dockerfile
+    ports:
+      - "5000:5000"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - FileStoringService__BaseUrl=http://filestoringservice:8080
+      - FileAnalysisService__BaseUrl=http://fileanalysisservice:8080
+    depends_on:
+      - filestoringservice
+      - fileanalysisservice
+
+volumes:
+  postgres_data:

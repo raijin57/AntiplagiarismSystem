@@ -1,0 +1,2 @@
+CREATE DATABASE filedb;
+CREATE DATABASE analysisdb;

@@ -1,0 +1,39 @@
+# Build artifacts
+**/bin/
+**/obj/
+**/out/
+**/publish/
+
+# Rider / VS / tooling
+.idea/
+.vs/
+*.user
+*.suo
+*.userprefs
+*.DotSettings.user
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Packages
+**/packages/
+*.nupkg
+
+# Docker
+*.tar
+
+# Generated test coverage
+coverage/
+*.coverage
+*.coveragexml
+
+# Misc
+*.swp
+*.tmp
+*.cache
+
